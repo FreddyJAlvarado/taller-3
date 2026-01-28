@@ -1,0 +1,11 @@
+bin/
+obj/
+*.sln
+.git/
+.gitignore
+.vs/
+.vscode/
+README.md
+Dockerfile
+docker-compose.yml
+*.http

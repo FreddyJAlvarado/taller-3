@@ -1,0 +1,16 @@
+services:
+  api:
+    build: .
+    container_name: ApiEmpleado
+    ports:
+      - "8080:8080"
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ASPNETCORE_URLS=http://+:8080
+      - ConnectionStrings__DefaultConnection=Host=host.docker.internal;Port=5432;Database=midb;Username=admin;Password=admin123
+    networks:
+      - empleado-network
+
+networks:
+  empleado-network:
+    driver: bridge

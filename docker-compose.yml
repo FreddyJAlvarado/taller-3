@@ -1,0 +1,93 @@
+services:
+  # Consul - Service Discovery
+  consul:
+    image: hashicorp/consul:latest
+    container_name: consul
+    ports:
+      - "8500:8500"
+    command: agent -server -ui -bootstrap-expect=1 -client=0.0.0.0
+    networks:
+      - microservices-network
+    healthcheck:
+      test: ["CMD", "consul", "members"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # API Empleado
+  api-empleado:
+    build:
+      context: ./ApiEmpleado
+      dockerfile: Dockerfile
+    container_name: ApiEmpleado
+    ports:
+      - "5002:8080"
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ASPNETCORE_URLS=http://+:8080
+      - ConnectionStrings__DefaultConnection=Host=host.docker.internal;Port=5432;Database=empleados_db;Username=postgres;Password=password
+      - Consul__Enabled=true
+      - Consul__Host=consul
+      - Consul__Port=8500
+      - Consul__ServiceName=empleado-service
+      - Consul__ServiceId=empleado-service-1
+      - Consul__ServiceHost=api-empleado
+      - Consul__ServicePort=8080
+      - GatewayHealthUrl=http://api-gateway:8080/api/gateway/health
+      - GatewaySecret=mi-secreto-super-seguro-12345
+    depends_on:
+      consul:
+        condition: service_healthy
+    networks:
+      - microservices-network
+
+  # API Vehiculo Cliente
+  api-vehiculocliente:
+    build:
+      context: ./ApiVehiculoCliente
+      dockerfile: Dockerfile
+    container_name: ApiVehiculoCliente
+    ports:
+      - "5004:8080"
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ASPNETCORE_URLS=http://+:8080
+      - ConnectionStrings__DefaultConnection=Host=host.docker.internal;Port=5432;Database=vehiculocliente_db;Username=postgres;Password=password
+      - Consul__Enabled=true
+      - Consul__Host=consul
+      - Consul__Port=8500
+      - Consul__ServiceName=vehiculocliente-service
+      - Consul__ServiceId=vehiculocliente-service-1
+      - Consul__ServiceHost=api-vehiculocliente
+      - Consul__ServicePort=8080
+      - GatewayHealthUrl=http://api-gateway:8080/api/gateway/health
+      - GatewaySecret=mi-secreto-super-seguro-12345
+    depends_on:
+      consul:
+        condition: service_healthy
+    networks:
+      - microservices-network
+
+  # API Gateway
+  api-gateway:
+    build:
+      context: ./ApiGateway
+      dockerfile: Dockerfile
+    container_name: ApiGateway
+    ports:
+      - "5003:8080"
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ASPNETCORE_URLS=http://+:8080
+      - GatewaySecret=mi-secreto-super-seguro-12345
+    volumes:
+      - ./ApiGateway/ocelot.docker.json:/app/ocelot.json
+    depends_on:
+      consul:
+        condition: service_healthy
+    networks:
+      - microservices-network
+
+networks:
+  microservices-network:
+    driver: bridge

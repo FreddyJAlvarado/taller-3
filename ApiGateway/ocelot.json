@@ -3,12 +3,6 @@
     {
       "DownstreamPathTemplate": "/api/empleados",
       "DownstreamScheme": "http",
-      "DownstreamHostAndPorts": [
-        {
-          "Host": "localhost",
-          "Port": 5002
-        }
-      ],
       "UpstreamPathTemplate": "/api/empleados",
       "UpstreamHttpMethod": [
         "GET",
@@ -16,17 +10,15 @@
       ],
       "AuthenticationOptions": {
         "AuthenticationProviderKey": "Bearer"
+      },
+      "ServiceName": "empleado-service",
+      "LoadBalancerOptions": {
+        "Type": "RoundRobin"
       }
     },
     {
       "DownstreamPathTemplate": "/api/empleados/{id}",
       "DownstreamScheme": "http",
-      "DownstreamHostAndPorts": [
-        {
-          "Host": "localhost",
-          "Port": 5002
-        }
-      ],
       "UpstreamPathTemplate": "/api/empleados/{id}",
       "UpstreamHttpMethod": [
         "GET",
@@ -35,10 +27,86 @@
       ],
       "AuthenticationOptions": {
         "AuthenticationProviderKey": "Bearer"
+      },
+      "ServiceName": "empleado-service",
+      "LoadBalancerOptions": {
+        "Type": "RoundRobin"
+      }
+    },
+    {
+      "DownstreamPathTemplate": "/api/vehiculos",
+      "DownstreamScheme": "http",
+      "UpstreamPathTemplate": "/api/vehiculos",
+      "UpstreamHttpMethod": [
+        "GET",
+        "POST"
+      ],
+      "AuthenticationOptions": {
+        "AuthenticationProviderKey": "Bearer"
+      },
+      "ServiceName": "vehiculocliente-service",
+      "LoadBalancerOptions": {
+        "Type": "RoundRobin"
+      }
+    },
+    {
+      "DownstreamPathTemplate": "/api/vehiculos/{id}",
+      "DownstreamScheme": "http",
+      "UpstreamPathTemplate": "/api/vehiculos/{id}",
+      "UpstreamHttpMethod": [
+        "GET",
+        "PUT",
+        "DELETE"
+      ],
+      "AuthenticationOptions": {
+        "AuthenticationProviderKey": "Bearer"
+      },
+      "ServiceName": "vehiculocliente-service",
+      "LoadBalancerOptions": {
+        "Type": "RoundRobin"
+      }
+    },
+    {
+      "DownstreamPathTemplate": "/api/clientes",
+      "DownstreamScheme": "http",
+      "UpstreamPathTemplate": "/api/clientes",
+      "UpstreamHttpMethod": [
+        "GET",
+        "POST"
+      ],
+      "AuthenticationOptions": {
+        "AuthenticationProviderKey": "Bearer"
+      },
+      "ServiceName": "vehiculocliente-service",
+      "LoadBalancerOptions": {
+        "Type": "RoundRobin"
+      }
+    },
+    {
+      "DownstreamPathTemplate": "/api/clientes/{id}",
+      "DownstreamScheme": "http",
+      "UpstreamPathTemplate": "/api/clientes/{id}",
+      "UpstreamHttpMethod": [
+        "GET",
+        "PUT",
+        "DELETE"
+      ],
+      "AuthenticationOptions": {
+        "AuthenticationProviderKey": "Bearer"
+      },
+      "ServiceName": "vehiculocliente-service",
+      "LoadBalancerOptions": {
+        "Type": "RoundRobin"
       }
     }
   ],
   "GlobalConfiguration": {
-    "BaseUrl": "http://localhost:5003"
+    "BaseUrl": "http://localhost:5003",
+    "ServiceDiscoveryProvider": {
+      "Scheme": "http",
+      "Host": "localhost",
+      "Port": 8500,
+      "Type": "Consul"
+    }
   }
 }

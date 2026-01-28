@@ -1,9 +1,11 @@
 using Ocelot.DependencyInjection;
 using Ocelot.Middleware;
+using Ocelot.Provider.Consul;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using System.Text;
 using ApiGateway.Handlers;
+using ApiGateway.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -34,9 +36,10 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
 // Registrar el handler que agrega el header secreto
 builder.Services.AddTransient<GatewaySecretHandler>();
 
-// Registrar Ocelot con el handler
+// Registrar Ocelot con Consul y el handler
 builder.Services
     .AddOcelot()
+    .AddConsul<MyConsulServiceBuilder>()
     .AddDelegatingHandler<GatewaySecretHandler>(true);
 
 // Add services
